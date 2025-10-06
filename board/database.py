@@ -1,6 +1,7 @@
 import sqlite3
 import click
 from flask import current_app, g
+import psycopg2
 
 def init_app(app):
     app.teardown_appcontext(close_db)
@@ -11,6 +12,12 @@ def close_db(e=None):
 
     if db is not None:
         db.close()
+
+def init_db():
+    """Initialize the database with schema.sql."""
+    db = get_db()
+    with current_app.open_resource("schema.sql") as f:
+        db.executescript(f.read().decode("utf-8"))
 
 @click.command("init-db")
 def init_db_command():
@@ -30,3 +37,9 @@ def get_db():
         g.db.row_factory = sqlite3.Row
 
     return g.db
+
+def get_pg_db_conn():
+    conn = psycopg2.connect(host="localhost", database="flask_db", user="postgres", password="MyWorldIsArt1", port="5432")
+
+    return conn
+
